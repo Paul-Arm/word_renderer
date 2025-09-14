@@ -1,7 +1,3 @@
-# rund the renderer on example data and save the output to a file
-# main.py
-from render_framework import SampleDocRenderer, _registry, make_context_with_data_sources
-from render_framework import RenderContext
 
 # inject your SAMPLE_DOCUMENT dict here (from your prompt)
 SAMPLE_DOCUMENT = {
@@ -27,15 +23,62 @@ SAMPLE_DOCUMENT = {
              "parent":"fl_4"}
   }
 }
- 
 
-ctx: RenderContext = make_context_with_data_sources()
+EXPORT = {
+  "Untersuchungsbereich": [
+    {
+      "id": "UB-001",
+      "title": "Halle A",
+      "description": "Nordflügel",
+      # frequently you’ll want nested child collections colocated for convenience:
+      "Bauteil": [
+        {"id": "BT-10", "name": "Träger X1", "status": "OK"},
+        {"id": "BT-11", "name": "Träger X2", "status": "Warnung"},
+        {"id": "BT-12", "name": "Träger X2", "status": "Warnung"},
+        {"id": "BT-13", "name": "Träger X2", "status": "Warnung"},
+        {"id": "BT-14", "name": "Träger X2", "status": "Warnung"},
+        {"id": "BT-15", "name": "Träger X2", "status": "Warnung"},
+      ],
+    },
+    {
+      "id": "UB-002",
+      "title": "Halle B",
+      "description": "Südflügel",
+      "Bauteil": [
+        {"id": "BT-20", "name": "Stütze S1", "status": "OK"},
+      ],
+    },
+  ],
 
+  # (optional) a flat global Bauteil list if you also drive flows from here:
+  "Bauteil": [
+    {"id": "BT-99", "name": "Sonderteil", "status": "Info"},
+    {"id": "BT-99", "name": "Sonderteil", "status": "Info"},
+    {"id": "BT-99", "name": "Sonderteil", "status": "Info"},
+    {"id": "BT-99", "name": "Sonderteil", "status": "Info"},
+    {"id": "BT-99", "name": "Sonderteil", "status": "Info"},
+    {"id": "BT-99", "name": "Sonderteil", "status": "Info"},
+    {"id": "BT-99", "name": "Sonderteil", "status": "Info"},
+    {"id": "BT-99", "name": "Sonderteil", "status": "Info"},
+    {"id": "BT-99", "name": "Sonderteil", "status": "Info"},
+    {"id": "BT-99", "name": "Sonderteil", "status": "Info"},
+  ],
+}
+
+
+
+from render_framework import SampleDocRenderer, _registry, RenderContext
+
+         # separate export as shown above
+
+ctx = RenderContext()
 renderer = SampleDocRenderer(_registry)
-doc = renderer.render(SAMPLE_DOCUMENT, ctx=ctx)
+# If you want nested list behavior:
+# renderer = SampleDocRenderer(_registry, flow_item_adapter=nested_list_first)
+
+doc = renderer.render(SAMPLE_DOCUMENT, export=EXPORT, ctx=ctx)
 doc.save("output.docx")
 print("Rendered to output.docx")
-
 
 
 
